@@ -421,6 +421,7 @@
       });
     }
 
+    // ---------- Safe Real-time Sync (NEVER overwrites server data automatically) ----------
     onSnapshot(configDocRef, (snapshot) => {
       if (snapshot.exists()) {
         const data = snapshot.data();
@@ -429,14 +430,13 @@
         state.daysOff = data.daysOff || [];
         state.dayBlockedHours = data.dayBlockedHours || {};
         state.salonWhatsapp = data.salonWhatsapp || '201000000000';
-      } else {
-        saveConfig().catch(err => console.error('Init config error:', err));
       }
       syncBanner.classList.add('hidden');
       renderAll();
     }, (error) => {
       console.error("Firestore config error:", error);
-      syncBanner.textContent = "تعذر الاتصال بقاعدة البيانات. تأكدي من تفعيل Firestore في Test Mode.";
+      syncBanner.textContent = "تعذر الاتصال بقاعدة البيانات. تأكدي من اتصال الإنترنت.";
+      syncBanner.classList.remove('hidden');
     });
 
     const bookingsQuery = query(bookingsColRef, orderBy("createdAt", "desc"));
